@@ -38,6 +38,7 @@ def head(p, title, desc, path):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{p}style.css"><link rel="stylesheet" href="{p}site.css">
+<script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </head><body>
 """
 
@@ -333,7 +334,7 @@ def notfound():
 def write(rel, html):
     f = ROOT / rel
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(html, encoding="utf-8", newline="\n")
+    f.write_text(html, encoding="utf-8")
 
 
 def refresh_old(rel, cur):
@@ -352,7 +353,10 @@ def refresh_old(rel, cur):
     s = re.sub(r'<meta name="theme-color"[^>]*>(<meta name="theme-color"[^>]*>)?', '<meta name="theme-color" content="#F6F4EF">', s)
     s = re.sub(r'<link rel="icon"[^>]*>', '<link rel="icon" type="image/png" href="../img/favicon.png">', s)
     s = s.replace("Sora:wght@400;600;700&", "Sora:wght@400;600;700;800&")
-    f.write_text(s, encoding="utf-8", newline="\n")
+    # Add Vercel Analytics if not already present
+    if "vercel-insights" not in s:
+        s = s.replace("</head>", '<script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>\n</head>')
+    f.write_text(s, encoding="utf-8")
 
 
 if __name__ == "__main__":
